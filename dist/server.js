@@ -5,7 +5,11 @@ import cors from "cors";
 import express from "express";
 import { auth } from "./config/auth.js";
 import { closeDB, connectDB, isDBConnected } from "./config/db.js";
+import bookingsRouter from "./routes/bookings.routes.js";
 import jwtRouter from "./routes/jwt.routes.js";
+import reviewsRouter from "./routes/reviews.routes.js";
+import studiosRouter from "./routes/studios.routes.js";
+import wishlistRouter from "./routes/wishlist.routes.js";
 const app = express();
 const port = Number(process.env.PORT?.trim() || 5000);
 const clientUrl = process.env.CLIENT_URL?.trim() || "http://localhost:3000";
@@ -33,6 +37,11 @@ app.get("/api/health", (_req, res) => {
 });
 // 5. Challenge 1 — JWT HTTPOnly cookie issuance, clearing, and verification.
 app.use("/api/jwt", jwtRouter);
+// 6. Core domain REST APIs.
+app.use("/api/studios", studiosRouter);
+app.use("/api/bookings", bookingsRouter);
+app.use("/api/reviews", reviewsRouter);
+app.use("/api/wishlist", wishlistRouter);
 // 6. 404 fallback for unknown endpoints.
 app.use((_req, res) => {
     res.status(404).json({

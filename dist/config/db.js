@@ -22,6 +22,7 @@ export async function connectDB() {
         await client.connect();
         await db.command({ ping: 1 });
         connected = true;
+        await ensureIndexes();
         console.log(`[db] Connected to MongoDB database "${DATABASE_NAME}".`);
         return true;
     }
@@ -59,6 +60,45 @@ export async function closeDB() {
     }
     finally {
         connected = false;
+    }
+}
+export function getStudiosCollection() {
+    return db.collection("studios");
+}
+export function getBookingsCollection() {
+    return db.collection("bookings");
+}
+export function getReviewsCollection() {
+    return db.collection("reviews");
+}
+export function getWishlistsCollection() {
+    return db.collection("wishlists");
+}
+/**
+ * Ensures indexes exist for fast queries across studios, bookings, reviews, and wishlists.
+ */
+export async function ensureIndexes() {
+    try {
+        await Promise.all([
+            getStudiosCollection().createIndex({ category: 1, createdAt: -1 }),
+            getStudiosCollection().createIndex({ ownerEmail: 1, createdAt: -1 }),
+            getStudiosCollection().createIndex({ rating: -1, createdAt: -1 }),
+            getBookingsCollection().createIndex({
+                studioId: 1,
+                date: 1,
+                status: 1,
+                startHour: 1,
+                endHour: 1,
+            }),
+            getBookingsCollection().createIndex({ userEmail: 1, createdAt: -1 }),
+            getBookingsCollection().createIndex({ hostEmail: 1, createdAt: -1 }),
+            getReviewsCollection().createIndex({ studioId: 1, createdAt: -1 }),
+            getWishlistsCollection().createIndex({ userEmail: 1, studioId: 1 }, { unique: true }),
+        ]);
+    }
+    catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.warn(`[db] Could not ensure MongoDB indexes: ${message}`);
     }
 }
 //# sourceMappingURL=db.js.map
